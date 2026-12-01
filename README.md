@@ -1,8 +1,8 @@
 # Velvet
 
-Sol's RNG macro for Windows — biome + aura alerts, auto-roll, auto-fishing,
-potion crafting, merchant shopping, item use, recovery/rejoin, overlay status,
-Discord webhooks and a plugin (mods) system.
+Sol's RNG macro for Windows — biome + aura alerts, auto-fishing,
+potion crafting, merchant shopping, item use, recovery/rejoin, overlay status and
+Discord webhooks system ;3
 
 Stack: **Python 3.14** (core, OCR worker, tkinter windows) + **JavaScript/CSS/HTML**
 (the whole UI, served on 127.0.0.1 and shown in an Edge app window) + a bit of
