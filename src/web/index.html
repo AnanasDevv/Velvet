@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#1e1f22">
+<title>Velvet</title>
+<link rel="icon" href="icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="velvet.css">
+</head>
+<body class="booting">
+
+<!-- 오프닝 스플래시: 설정 · 데이터를 불러오는 동안 잠깐 보였다가 사라짐 -->
+<div id="bootSplash" data-notr>
+  <div class="boot-inner">
+    <img id="bootLogo" src="logo.png" alt="" draggable="false">
+    <h2>Velvet</h2>
+    <div class="boot-bar"><i></i></div>
+    <p id="bootMsg">Starting engine…</p>
+  </div>
+</div>
+
+<!-- 주야 전환 장막: 테마가 바뀌는 순간을 덮고 "Nighttime / Daylight" 를 보여줌 -->
+<div id="themeVeil" data-notr><b id="veilLabel">Nighttime</b></div>
+
+<!-- ================= 메인 ================= -->
+<main id="main">
+  <aside class="rail">
+    <header class="brand rail-brand">
+      <img class="brand-v" id="brandImg" src="logo.png" alt="" draggable="false" data-notr>
+      <div class="brand-txt">
+      <h1>Velvet <span class="ver" id="verText">V1.0.0</span></h1>
+      <p class="sub">Sol's RNG macro</p>
+      </div>
+    </header>
+
+    <!-- 예전 상태 칸 (대기 중) 은 없앰 — 현재 상태는 매크로가 켜져 있는 동안 로블록스 화면 오른쪽 가운데에 뜸 (macro.show_status)
+         감지 수 칸은 모드 (스나이핑) 가 켤 때만 보임 -->
+    <div class="card status-card">
+      <div class="status-right" id="statusRight" hidden>
+        <div id="count">0</div>
+        <span>Detected</span>
+      </div>
+    </div>
+
+    <!-- 기능별 시작 버튼: 바이옴 매크로 / 매크로 (+ 모드가 붙이는 타일) — 각자 따로 켜고 끔 · 이름 쪽을 누르면 아래 설정 탭으로
+         ▾: 그 자리에서 세부 기능을 바로 켜고 끔 (매크로 = 기능 7개) -->
+    <div class="mains rail-mains" id="mains">
+      <div class="main-tile deco" data-main="biome" style="--k: var(--cyan)">
+        <button class="mt-name" type="button" data-tab-go="biome"><b><i class="tile-dot" id="dotBiome"></i>Biome macro</b><span class="mt-st" id="mtBiome">Off</span></button>
+        <div class="mt-row"><button class="mt-go" type="button" id="mgBiome">Start</button></div>
+      </div>
+      <div class="main-tile deco" data-main="macro" style="--k: var(--ico)">
+        <button class="mt-name" type="button" data-tab-go="macro"><b><i class="tile-dot" id="dotMacro"></i>Macro</b><span class="mt-st" id="mtMacro">Off</span></button>
+        <div class="mt-row"><button class="mt-go" type="button" id="mgMacro">Start · F3</button>
+          <button class="mt-more" type="button" data-quick="macro" title="Turn features on / off" aria-label="Turn features on / off" aria-expanded="false"><span class="caret"></span></button></div>
+        <div class="quick deco" data-quick-panel="macro" hidden></div>
+      </div>
+    </div>
+
+    <!-- 디스코드 서버 — 누르면 초대장 열림 (봇 로그인은 치웠음) -->
+    <button class="dc-bar deco" type="button" id="dcBar" title="Join the Velvet Discord">
+      <span class="dc-ico" aria-hidden="true"></span>
+      <span class="dc-txt"><b>Discord server</b><small>Join the community · help · updates</small></span>
+      <span class="dc-go" id="dcBarGo">Join</span>
+    </button>
+
+    </div>
+
+    <!-- 설정 탭: 세로로 돌아가는 자수 띠 (가운데 큰 글씨가 지금 탭 · 탭 이름 클릭이나 ↑ ↓ 키로 넘김) -->
+    <div class="rail-nav">
+      <div class="label">Settings</div>
+      <div class="tabs" id="tabs">
+        <div class="tab-track" id="tabTrack">
+          <button class="tab-name" type="button" data-tab="biome">Biome</button>
+          <button class="tab-name" type="button" data-tab="macro">Macro</button>
+          <button class="tab-name" type="button" data-tab="extra">Extras</button>
+          <button class="tab-name" type="button" data-tab="stats">Stats</button>
+          <button class="tab-name" type="button" data-tab="velvet" data-notr>Velvet</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="rail-gap"></div>
+
+    <div class="corner corner-foot">
+      <div class="corner-btns" id="cornerBtns">
+        <button class="menu-card corner-btn credit-open deco" data-key="credit"><div class="head"></div></button>
+        <button class="menu-card corner-btn feedback-open deco" type="button"><div class="head"></div></button>
+        <button class="menu-card corner-btn log-open deco" data-key="log"><div class="head"></div></button>
+        <button class="menu-card corner-btn uninstall-open deco" type="button"><div class="head"></div></button>
+      </div>
+      <button class="corner-toggle deco" id="cornerToggle" title="더 보기" aria-expanded="false" hidden><span class="tri"></span></button>
+    </div>
+  </aside>
+
+  <section class="pane">
+    <div class="pane-top">
+      <div class="pane-brand" data-notr></div>
+    </div>
+    <!-- 상태 판: 레일 타일 요약 + 마지막 바이옴 · 로블록스 연결 · 실행 시간 (빈 판을 채움) -->
+    <div class="card pane-status" id="paneStatus" data-notr>
+      <div class="ps-row"><i class="dot ps-dot" id="psBiomeDot"></i><b>Biome macro</b><span id="psBiomeTxt">Off</span></div>
+      <div class="ps-row"><i class="dot ps-dot" id="psMacroDot"></i><b>Macro</b><span id="psMacroTxt">Off</span></div>
+      <div class="ps-row"><b>Last biome</b><span id="psBiome">—</span></div>
+      <div class="ps-row"><b>Roblox</b><span id="psRoblox">Not detected</span></div>
+      <div class="ps-row"><b>Session</b><span id="psUptime">0m</span></div>
+    </div>
+    <div class="menu pane-menu" id="menu"></div>
+  </section>
+
+  <!-- 로블록스가 안 켜져 있을 때: 내 서버로 바로 접속 -->
+  <div class="rbx-notice deco" id="rbxNotice" hidden>
+    <span class="rbx-mark">!</span>
+    <div class="rbx-text">
+      <span>Roblox client not detected.</span>
+      <button class="rbx-join" id="rbxJoin" type="button">Join Sol's RNG?</button>
+    </div>
+    <button class="rbx-x" id="rbxClose" type="button" title="Dismiss" aria-label="Dismiss">✕</button>
+  </div>
+  <!-- 매크로 작동 중 로블록스가 갑자기 꺼졌을 때: 10초 뒤 매크로 복귀 (대기를 누르면 취소) -->
+  <div class="rbx-notice crash deco" id="rbxCrash" hidden>
+    <span class="rbx-mark">!</span>
+    <div class="rbx-text">
+      <span>Roblox closed unexpectedly.</span>
+      <b class="crash-text" id="crashText"></b>
+    </div>
+    <button class="btn mini crash-wait" id="crashWait" type="button" data-tctx="step">Idle</button>
+  </div>
+  <footer>Settings save automatically · Esc: Back</footer>
+</main>
+
+<!-- 지금 Velvet 를 켜 둔 사람 수 (사용자 수 서버에 연결되면 숫자 · 아니면 --) -->
+<!-- 주야 전환 버튼 (예전 Now Active 자리 · 매크로가 돌면 점이 초록으로) -->
+<button class="now-active deco" id="themeBtn" data-notr title="Switch Daylight / Nighttime">
+  <span class="na-dot"></span>
+  <svg class="ico-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2.1 2.1M17.4 17.4l2.1 2.1M19.5 4.5l-2.1 2.1M6.6 17.4l-2.1 2.1"/></svg>
+  <svg class="ico-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></svg>
+  <b id="themeBtnLabel">Nighttime</b>
+</button>
+
+<!-- 펼침 애니메이션용 (카드 모양 껍데기 + 떠다니는 머리) -->
+<div id="shell"></div>
+<div id="decoBox" class="deco"></div>
+<div id="flyHead" class="head"></div>
+
+<!-- ================= 하위 화면들 ================= -->
+<section class="page" id="page-biome" data-key="biome">
+  <div class="topbar deco">
+    <button class="back deco" data-back><span class="ico" data-icon="back"></span>Back</button>
+    <div class="head" data-head></div>
+    <div class="top-right">
+      <span class="status-mini"><span class="dot" id="biomeDot"></span><span id="biomeNow">No biome detected</span></span>
+      <label class="switch"><input type="checkbox" id="bioEnabled"><i></i>Biome macro</label>
+    </div>
+  </div>
+  <div class="body">
+    <nav class="side">
+      <button class="item deco" data-sec="bio-basic"><b>Basic settings</b><span>Player name · PS link</span></button>
+      <button class="item deco" data-sec="bio-hooks"><b>Discord webhook</b><span>Where alerts go</span></button>
+      <button class="item deco" data-sec="bio-mention"><b>Mentions</b><span>Roles per biome · @everyone</span></button>
+      <button class="item deco" data-sec="bio-history"><b>Recent biomes</b><span>Detected biome history</span></button>
+    </nav>
+    <div class="content">
+      <div class="sec" data-sec="bio-basic">
+        <div class="sec-head"><h2>Basic settings</h2><button class="btn ghost mini" id="bioTutorialBtn">View tutorial</button></div>
+        <div class="card form">
+          <label class="row col-row"><span>Player name<small>Your username, not display name (the name after @) · Must match your in-game username</small></span>
+            <input id="bioPlayer" spellcheck="false"></label>
+          <label class="row col-row"><span>PS link<small>Shown in biome start alerts</small></span>
+            <input id="bioPs" placeholder="https://www.roblox.com/share?code=...&type=Server" spellcheck="false"></label>
+        </div>
+        <div class="card note">
+          <h3>Biome detection</h3>
+          <p id="bioStatus">-</p>
+          <p class="dim-line">Detects biomes from Roblox logs and sends notifications</p>
+        </div>
+        <div class="card form">
+          <label class="row"><span>Safe mode<small>Sends biome notifications only after the server ID has stayed the same for 1 minute or more · so a short visit to someone else's server sends nothing · press K in game to skip the timer</small></span>
+            <span class="switch"><input type="checkbox" id="bioSafe"><i></i></span></label>
+          <div class="row"><span>Server</span><b id="bioServer">Server not checked yet</b></div>
+        </div>
+      </div>
+
+      <div class="sec" data-sec="bio-mention">
+        <div class="sec-head"><h2>Mentions</h2></div>
+        <p class="hint">Mentioned when a biome starts · right-click the role → Copy ID (developer mode)</p>
+        <div class="card mention-list" id="mentionList"></div>
+      </div>
+
+      <div class="sec" data-sec="bio-history">
+        <div class="sec-head"><h2>Recent biomes</h2><span class="hint" id="bioHistCount"></span></div>
+        <div class="card bio-hist-card"><div class="bio-hist" id="bioHist"><span class="dim-line">No history</span></div></div>
+      </div>
+
+      <div class="sec" data-sec="bio-hooks">
+        <div class="sec-head"><h2>Discord webhook</h2><button class="btn" id="bioTest">Send test</button></div>
+        <div class="card form">
+          <label class="row col-row"><span>Webhook 1</span><input id="bioHook1" placeholder="https://discord.com/api/webhooks/..." spellcheck="false"></label>
+          <label class="row col-row"><span>Webhook 2<small>Optional</small></span><input id="bioHook2" placeholder="https://discord.com/api/webhooks/..." spellcheck="false"></label>
+        </div>
+        <div class="card note">
+          <h3>Alerts sent</h3>
+          <p><b>Biome Macro Enabled / Disabled</b> — when the biome macro is turned on or off (with Velvet download link)</p>
+          <p><b>Biome Started - Biome</b> — start time, uptime, PS link, biome thumbnail + roles / @everyone from Mentions</p>
+          <p><b>Biome Ended - Biome</b> — when the biome ends</p>
+          <p><b>Player has left the game</b> — when Roblox disconnects</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-credit" data-key="credit">
+  <div class="topbar deco">
+    <button class="back deco" data-back><span class="ico" data-icon="back"></span>Back</button>
+    <div class="head" data-head></div>
+  </div>
+  <div class="body"><div class="content credit">
+    <div class="credit-card">
+      <p class="credit-made" data-notr>Made by <b>ananas</b></p>
+      <div class="credit-groups" data-notr>
+        <div class="credit-group">
+          <h4>Discord</h4>
+          <a class="credit-name credit-link" href="https://discord.gg/8euVmstUe" target="_blank" rel="noreferrer">ananas_real_dev</a>
+        </div>        <div class="credit-group">
+          <h4>Stack</h4>
+          <span class="credit-name">Python · JavaScript · CSS</span>
+        </div>
+        <div class="credit-group">
+          <h4>Detection</h4>
+          <span class="credit-name">Roblox log rich-presence</span>
+        </div>
+        <div class="credit-group">
+          <h4>Based on</h4>
+          <span class="credit-name">Acrux</span>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= 매크로 탭: 매크로 설정 (예전 기능 설정 + 기준 위치 설정을 기능별로 합침) =================
+     기능마다 한 칸: 켜기 · 준비 상태 → 설정 → 위치 → 이동 (칸 위쪽 바로 가기로 원하는 묶음으로) -->
+<section class="page" id="page-mfeat" data-key="mfeat">
+  <div class="topbar deco">
+    <button class="back deco" data-back><span class="ico" data-icon="back"></span>Back</button>
+    <div class="head" data-head></div>
+    <div class="top-right">
+      <span class="status-mini"><span class="dot" id="macroDot"></span><span id="macroState">Macro off</span></span>
+    </div>
+  </div>
+  <div class="body">
+    <nav class="side">
+      <button class="item deco" data-sec="mf-base"><b>Shared positions</b><span>Positions shared by several features</span></button>
+      <button class="item deco feat-item" data-sec="mf-pop" data-feat-item="mpop"><b>Rare biome auto popping</b><span data-feat-sub="mpop">Uses potions in your server</span><i class="feat-dot"></i></button>
+      <button class="item deco feat-item" data-sec="mf-fish" data-feat-item="mfish"><b>Auto fishing</b><span data-feat-sub="mfish">Cast · Reel · Sell</span><i class="feat-dot"></i></button>
+      <button class="item deco feat-item" data-sec="mf-item" data-feat-item="mitem"><b>Auto item use</b><span data-feat-sub="mitem">Uses on each cooldown</span><i class="feat-dot"></i></button>
+      <button class="item deco feat-item" data-sec="mf-merchant" data-feat-item="mmerch"><b>Merchant auto buy</b><span data-feat-sub="mmerch">Mari · Jester</span><i class="feat-dot"></i></button>
+      <button class="item deco feat-item" data-sec="mf-craft" data-feat-item="mcraft"><b>Potion auto craft</b><span data-feat-sub="mcraft">Auto Crafted · Refill ingredients</span><i class="feat-dot"></i></button>
+      <button class="item deco feat-item" data-sec="mf-memory" data-feat-item="mmatch"><b>Auto Memory Match</b><span data-feat-sub="mmatch">Card pair matching</span><i class="feat-dot"></i></button>
+      <button class="item deco feat-item" data-sec="mf-blood" data-feat-item="mblood"><b>Blood Rain auto summon</b><span data-feat-sub="mblood">Halloween event</span><i class="feat-dot"></i></button>
+    </nav>
+    <div class="content">
+      <div class="sec" data-sec="mf-base" data-jump>
+        <div class="sec-head"><h2>Shared positions</h2>
+          <button class="btn ghost" id="mposPopOcr">OCR test</button></div>
+        <p class="hint">Positions shared by several features · after [Set position], click on the Roblox screen (drag for areas)</p>
+        <div class="mpos-cards" id="mposBase"></div>
+      </div>
+
+      <div class="sec" data-sec="mf-pop" data-jump>
+        <div class="sec-head"><h2>Rare biome auto popping</h2>
+          <span class="status-mini mpop-status"><span class="dot" id="mpopDot"></span><span id="mpopState">Idle</span></span>
+          <button class="btn ghost mini" data-feat-tut="mpop">Setup guide</button>
+          <button class="btn ghost" id="mpopStop">Stop</button></div>
+        <p class="hint">Uses potions when a rare biome starts in your server · stop: F7</p>
+        <div class="card form" id="mpopForm" data-jump-label="켜기"></div>
+        <div class="grp">
+          <div class="grp-head"><b>Settings</b></div>
+          <div class="card form" id="mpopSet"></div>
+        </div>
+        <div class="grp">
+          <div class="grp-head"><b>Popping per biome</b></div>
+          <p class="grp-desc">Potions are used only in biomes that are on · click a name to open its potion list</p>
+          <div class="bio-list" id="mpopBio"></div>
+        </div>
+      </div>
+
+      <div class="sec" data-sec="mf-fish" data-jump>
+        <div class="sec-head"><h2>Auto fishing</h2>
+          <span class="status-mini mpop-status"><span class="dot" id="mfishDot"></span><span id="mfishState">Idle</span></span>
+          <button class="btn ghost" id="mfishCheck">Check status</button>
+          <button class="btn ghost mini" data-feat-tut="mfish">Setup guide</button>
+          <button class="btn ghost" id="mfishStop">Stop</button></div>
+        <p class="hint">Keeps fishing at the fishing spot while the Macro is on · sells and comes back when full · Stop: F7</p>
+        <div class="card form" id="mfishForm" data-jump-label="켜기"></div>
+        <div class="grp">
+          <div class="grp-head"><b>Fine-tuning</b></div>
+          <div class="card form" id="mfishTune"></div>
+        </div>
+        <div class="mpos-cards" id="mposFish"></div>
+      </div>
+
+      <div class="sec" data-sec="mf-item" data-jump>
+        <div class="sec-head"><h2>Auto item use</h2>
+          <span class="status-mini mpop-status"><span class="dot" id="mitemDot"></span><span id="mitemState">Idle</span></span>
+          <button class="btn ghost" id="mitemTest">Use now (test)</button>
+          <button class="btn ghost mini" data-feat-tut="mitem">Setup guide</button>
+          <button class="btn ghost" id="mitemStop">Stop</button></div>
+        <p class="hint">Uses one item from the inventory each cooldown · auto fishing pauses briefly · stop: F7</p>
+        <div class="card form" id="mitemForm" data-jump-label="켜기"></div>
+        <div class="grp">
+          <div class="grp-head"><b>Items to use</b></div>
+          <div class="card form" id="mitemSet"></div>
+        </div>
+      </div>
+
+      <div class="sec" data-sec="mf-merchant" data-jump>
+        <div class="sec-head"><h2>Merchant auto buy</h2>
+          <span class="status-mini mpop-status"><span class="dot" id="mmerchDot"></span><span id="mmerchState">Idle</span></span>
+          <button class="btn ghost" id="mmerchCheck">Check chat (test)</button>
+          <button class="btn ghost mini" data-feat-tut="mmerch">Setup guide</button>
+          <button class="btn ghost" id="mmerchStop">Stop</button></div>
+        <p class="hint">When chat says a merchant arrived, goes there with a Merchant Teleporter and buys the chosen items · stop: F7</p>
+        <div class="card form" id="mmerchForm" data-jump-label="켜기"></div>
+        <div class="grp">
+          <div class="grp-head"><b>Settings</b></div>
+          <div class="card form" id="mmerchSet"></div>
+        </div>
+        <div class="grp">
+          <div class="grp-head"><b>Items to buy</b><em id="mmerchPick"></em></div>
+          <div class="two" id="mmerchItems"></div>
+        </div>
+        <div class="mpos-cards" id="mposMerch"></div>
+      </div>
+
+      <div class="sec" data-sec="mf-craft" data-jump>
+        <div class="sec-head"><h2>Potion auto craft</h2>
+          <span class="status-mini mpop-status"><span class="dot" id="mcraftDot"></span><span id="mcraftState">Idle</span></span>
+          <button class="btn ghost mini" data-feat-tut="mcraft">Setup guide</button>
+          <button class="btn ghost" id="mcraftStop">Stop</button></div>
+        <p class="hint">When Auto Crafted appears in notifications, goes to Stella and refills the potion ingredients (the typed potion · or the notification's potion if empty) · Stop: F7</p>
+        <div class="card form" id="mcraftForm" data-jump-label="켜기"></div>
+        <div class="grp">
+          <div class="grp-head"><b>Settings</b></div>
+          <div class="card form" id="mcraftSet"></div>
+        </div>
+        <div class="mpos-cards" id="mposCraft"></div>
+      </div>
+
+      <div class="sec" data-sec="mf-memory" data-jump>
+        <div class="sec-head"><h2>Auto Memory Match</h2>
+          <span class="status-mini mpop-status"><span class="dot" id="mmatchDot"></span><span id="mmatchState">Idle</span></span>
+          <button class="btn ghost mini" data-feat-tut="mmatch">Setup guide</button>
+          <button class="btn ghost" id="mmatchStop">Stop</button></div>
+        <p class="hint">When the macro starts, goes to the memory match spot to check · on cooldown, checks again when it ends · stop: F7</p>
+        <div class="card form" id="mmatchForm" data-jump-label="켜기"></div>
+        <div class="grp">
+          <div class="grp-head"><b>Settings</b></div>
+          <div class="card form" id="mmatchSet"></div>
+        </div>
+        <div class="mpos-cards" id="mposMatch"></div>
+      </div>
+
+      <div class="sec" data-sec="mf-blood" data-jump>
+        <div class="sec-head"><h2>Blood Rain auto summon</h2>
+          <span class="status-mini mpop-status"><span class="dot" id="mbloodDot"></span><span id="mbloodState">Idle</span></span>
+          <button class="btn ghost" id="mbloodTest">Count check test</button>
+          <button class="btn ghost mini" data-feat-tut="mblood">Setup guide</button>
+          <button class="btn ghost" id="mbloodStop">Stop</button></div>
+        <p class="hint">Halloween event · when PUMPKIN MOON or GRAVEYARD starts in your server, uses 1 Cursed Rune Fragment · stop: F7</p>
+        <div class="card form" id="mbloodForm" data-jump-label="켜기"></div>
+        <div class="grp">
+          <div class="grp-head"><b>Settings</b></div>
+          <div class="card form" id="mbloodSet"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Velvet 탭 (Velvet 자체 설정 · 업데이트 로그 · 통계) ================= -->
+<!-- 복구 · 게임 입장 (로블록스가 꺼졌을 때 내 서버로 · Play 버튼) — 모드도 같이 씀 -->
+<section class="page" id="page-recover" data-key="recover">
+  <div class="topbar deco">
+    <button class="back deco" data-back><span class="ico" data-icon="back"></span>Back</button>
+    <div class="head" data-head></div>
+    <div class="top-right">
+      <span class="status-mini"><span class="dot" id="playDot" data-play-dot></span><span class="st-label">Entry</span><span id="playState" data-play-state>Idle</span></span>
+      <span class="status-mini"><span class="dot" id="retDot" data-ret-dot></span><span class="st-label">return</span><span id="retState" data-ret-state>Idle</span></span>
+      <button class="btn" id="playTest">Join test</button>
+      <button class="btn" id="retTest">Test return</button>
+      <button class="btn ghost" id="playStop">Stop</button>
+    </div>
+  </div>
+  <div class="body">
+    <nav class="side">
+      <button class="item deco" data-sec="ret-set"><b>Return to your server</b><span>PS link · Wait</span></button>
+      <button class="item deco" data-sec="play"><b>Game entry</b><span>Play button · Loading wait</span></button>
+    </nav>
+    <div class="content">
+      <div class="sec" data-sec="ret-set">
+        <div class="sec-head"><h2>Return to your server</h2></div>
+        <p class="hint">If Roblox suddenly closes (or a mod joined another server and is coming back), closes all Roblox and rejoins with this link</p>
+        <div class="card form">
+          <label class="row col-row"><span>My PS link<small>Joins this link when recovering · returning</small></span>
+            <input id="retLink" placeholder="https://www.roblox.com/share?code=...&type=Server" spellcheck="false"></label>
+          <div class="row"><span>Use the PS link from Biome macro settings<small>Copies the link from Biome macro settings → Basic settings</small></span>
+            <button class="btn ghost mini" type="button" id="retFromBiome">Import</button></div>
+          <label class="row"><span>Wait before restarting the macro<small>After joining your server, until the macro turns back on (s) · default 7.5</small></span>
+            <input type="number" min="0" step="0.5" id="retStartWait"></label>
+        </div>
+      </div>
+      <div class="sec" data-sec="play">
+        <div class="sec-head"><h2>Game entry</h2><span class="hint" id="robloxState"></span><button class="btn ghost mini" id="playTutorialBtn" hidden>View tutorial</button></div>
+        <p class="hint">When Roblox opens, clicks Play ↔ Click to skip alternately to enter the game · used for returning to your server · recovery when Roblox closes</p>
+        <div class="grp">
+          <div class="grp-head"><b>Button positions</b><em id="playPosCount"></em></div>
+          <p class="grp-desc">Must be set · based on the Roblox window, so it stays the same when the window size changes</p>
+          <div class="card form">
+            <div class="row"><span>Play button position<small>Play on the title screen</small></span>
+              <span class="pos"><code id="playPos">-</code><button class="btn mini ghost" type="button" id="playPick" data-which="play">Set position</button></span></div>
+            <div class="row"><span>Click to skip button position<small>Clicked alternately with Play</small></span>
+              <span class="pos"><code id="skipPos">-</code><button class="btn mini ghost" type="button" id="skipPick" data-which="skip">Set position</button></span></div>
+          </div>
+        </div>
+        <div class="grp">
+          <div class="grp-head"><b>Interval · Wait</b></div>
+          <div class="card form" id="playTimes">
+            <label class="row"><span>Click interval<small>Gap between alternating Play ↔ Click to skip clicks (s) · Default 0.15</small></span><input type="number" min="0.05" step="0.05" id="playInterval"></label>
+            <label class="row"><span>Wait after launch<small>From the Roblox window opening to the first click (s)</small></span><input type="number" min="0" step="1" id="playWait"></label>
+            <label class="row"><span>Max try time<small>Stops if you haven't entered by then (s)</small></span><input type="number" min="10" step="10" id="playMax"></label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 모드 · 플러그인 (추가 기능 탭) -->
+<section class="page" id="page-mods" data-key="mods">
+  <div class="topbar deco">
+    <button class="back deco" data-back><span class="ico" data-icon="back"></span>Back</button>
+    <div class="head" data-head></div>
+    <div class="top-right">
+      <button class="btn" type="button" id="modInstall">Install mod file</button>
+      <button class="btn ghost" type="button" id="modFolder">Open folder</button>
+    </div>
+  </div>
+  <div class="body">
+    <nav class="side">
+      <button class="item deco" data-sec="mod-list"><b>Installed mods</b><span>On · Off · Delete</span></button>
+      <button class="item deco" data-sec="mod-help"><b>Mods · Plugins</b><span>About · Where to get them</span></button>
+    </nav>
+    <div class="content">
+      <div class="sec" data-sec="mod-list">
+        <div class="sec-head"><h2>Installed mods</h2><button class="btn mini" type="button" id="modRestart" hidden>Restart to apply</button></div>
+        <p class="hint">Mod = a bigger feature with its own settings tab · Plugin = a small feature that runs in the background · changes apply after restarting Velvet</p>
+        <div class="mod-list" id="modList"><div class="empty">No mods installed · choose a .acxm file with [Install mod file] above</div></div>
+      </div>
+      <div class="sec" data-sec="mod-help">
+        <div class="sec-head"><h2>Mods · Plugins</h2></div>
+        <div class="card form">
+          <p class="hint"><b>Mod</b>: a feature the macro doesn't have, added separately · adds a settings tab and screens</p>
+          <p class="hint"><b>Plugin</b>: a small feature that reacts to events (biome change · macro on, etc.) in the background</p>
+          <p class="hint">Mods run with the same permissions as Velvet, so only install ones from sources you trust</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-velvet" data-key="velvet">
+  <div class="topbar deco">
+    <button class="back deco" data-back><span class="ico" data-icon="back"></span>Back</button>
+    <div class="head" data-head></div>
+  </div>
+  <div class="body">
+    <nav class="side">
+      <button class="item deco" data-sec="ac-gen"><b>General</b><span>Language · Data folder · Version</span></button>
+      <button class="item deco" data-sec="ac-ocr"><b>OCR detection</b><span>Engine that reads on-screen text</span></button>
+    </nav>
+    <div class="content">
+      <div class="sec" data-sec="ac-gen">
+        <div class="sec-head"><h2>General</h2></div>
+        <div class="card form">
+          <div class="row"><span>Data folder<small>Where settings · logs · templates are saved</small></span>
+            <button class="btn mini ghost" type="button" id="acFolder">Open folder</button></div>
+          <div class="row"><span>Maintenance</span>
+            <button class="btn mini ghost" type="button" id="acRbxLogs">Clear old Roblox logs</button></div>
+          <div class="row"><span>RAM trim<small>Trims Roblox &amp; Velvet memory usage while the macro runs</small></span>
+            <span class="pos"><input type="number" min="5" step="5" id="acRamMin" value="30" style="width:5.2em"> min
+            <span class="switch"><input type="checkbox" id="acRamTrim"><i></i></span></span></div>
+          <div class="row"><span>Version</span><b id="acVer" data-notr>-</b></div>
+        </div>
+      </div>
+      <div class="sec" data-sec="ac-ocr">
+        <div class="sec-head"><h2>OCR detection</h2></div>
+        <div class="card form">
+          <label class="row"><span>OCR engine<small>Used to read item names · counts in inventory features (rare biome auto popping and more)</small></span>
+            <select id="acOcr">
+              <option value="auto">Auto (recommended)</option>
+              <option value="rapid">RapidOCR</option>
+              <option value="windows">Windows OCR</option>
+            </select></label>
+          <div class="row"><span>Engine in use<small>Falls back to Windows OCR if RapidOCR is not installed</small></span><b id="acOcrNow">-</b></div>
+        </div>
+        <div class="card form ac-ocr-help">
+          <p class="hint"><b>Auto</b>: RapidOCR if available, otherwise Windows OCR</p>
+          <p class="hint"><b>RapidOCR</b>: Handles game text (outlines · backgrounds) well and is more accurate · a bit slow to load the first time</p>
+          <p class="hint"><b>Windows OCR</b>: Built into Windows · light but less accurate · needs a Windows language pack (Korean/English)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-mstats" data-key="mstats">
+  <div class="topbar deco">
+    <button class="back deco" data-back><span class="ico" data-icon="back"></span>Back</button>
+    <div class="head" data-head></div>
+  </div>
+  <div class="body">
+    <nav class="side">
+      <button class="item deco" data-sec="ms-session"><b>This run</b><span>Since Velvet was started</span></button>
+      <button class="item deco" data-sec="ms-all"><b>All-time</b><span>Everything so far</span></button>
+      <button class="item deco" data-sec="ms-biome"><b>Biome counts</b><span>This run · all-time</span></button>
+    </nav>
+    <div class="content">
+      <div class="sec" data-sec="ms-session"><div class="sec-head"><h2>This run</h2><span class="hint" id="msSince"></span></div><div class="stat-groups" id="msSession"></div></div>
+      <div class="sec" data-sec="ms-all"><div class="sec-head"><h2>All-time</h2><span class="hint" id="msAllSince"></span></div><div class="stat-groups" id="msAll"></div></div>
+      <div class="sec" data-sec="ms-biome"><div class="sec-head"><h2>Biome detections</h2><span class="hint">Counted on every biome change</span></div><div class="stat-groups" id="msBiome"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-log" data-key="log">
+  <div class="topbar deco">
+    <button class="back deco" data-back><span class="ico" data-icon="back"></span>Back</button>
+    <div class="head" data-head></div>
+    <div class="top-right">
+      <button class="btn ghost" id="clearLog">Clear</button>
+    </div>
+  </div>
+  <div class="body"><div class="content"><div class="log" id="log"></div></div></div>
+</section>
+
+<!-- 튜토리얼 (설정 안내) -->
+<div id="tut" hidden>
+  <div class="tut-dim"></div>
+  <div class="tut-spot" id="tutSpot"></div>
+  <div class="tut-card deco" id="tutCard">
+    <div class="tut-top" id="tutTop"><span class="tut-left" id="tutLeft"></span></div>
+    <div class="tut-head"><span class="tut-name" id="tutName"></span><span class="grow"></span><span class="tut-step" id="tutStep"></span></div>
+    <h3 id="tutTitle"></h3>
+    <div class="tut-body" id="tutBody"></div>
+    <div class="tut-btns">
+      <button class="btn ghost" id="tutSkip">Skip</button>
+      <button class="btn ghost" id="tutStepSkip">Skip this step</button>
+      <span class="grow"></span>
+      <button class="btn ghost" id="tutPrev">Back</button>
+      <button class="btn" id="tutNext">Next</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- 완전 삭제 확인 -->
+<div id="confirm" hidden>
+  <div class="confirm-dim"></div>
+  <div class="confirm-card deco">
+    <h3>Completely remove Velvet?</h3>
+    <p>All settings, positions, templates, history and downloaded program files will be deleted, and this window will close.</p>
+    <p class="dim">The launcher (Velvet.exe) stays. Running it again installs everything fresh.</p>
+    <div class="confirm-btns"><button class="btn ghost" id="confirmNo" type="button">Cancel</button><button class="btn danger" id="confirmYes" type="button">Uninstall</button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+<script src="velvet.js"></script>
+</body>
+</html>

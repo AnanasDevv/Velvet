@@ -1,0 +1,320 @@
+{
+  "lang": "en",
+  "tutorials_done": [
+    "biome"
+  ],
+  "online_share": true,
+  "install_id": "9bba0f2c47349481752bcefc43165431",
+  "discord": {
+    "token": "",
+    "name": ""
+  },
+  "menu_tab": "velvet",
+  "win_size": "",
+  "play": {
+    "pos": null,
+    "load_wait": 5.0,
+    "skip_pos": null,
+    "interval": 0.15,
+    "max_time": 300.0
+  },
+  "pop": {
+    "match_threshold": 70.0,
+    "th70": true,
+    "delays": {
+      "inventory": 0.5,
+      "items": 0.5,
+      "search": 0.5,
+      "typing": 0.5,
+      "item_click": 0.35,
+      "dbl_gap": 0.1,
+      "after_dbl": 0.5,
+      "after_enter": 0.35
+    }
+  },
+  "ret": {
+    "ps_link": "",
+    "start_wait": 7.5
+  },
+  "biome": {
+    "enabled": false,
+    "player": "tester",
+    "ps_link": "",
+    "webhooks": [
+      "",
+      ""
+    ],
+    "everyone": {
+      "GLITCHED": true,
+      "DREAMSPACE": true,
+      "CYBERSPACE": true
+    },
+    "roles": {},
+    "safe_mode": true,
+    "safe_v2": true
+  },
+  "ocr_engine": "auto",
+  "macro_on": false,
+  "mfish": {
+    "enabled": false,
+    "fish_btn": null,
+    "bar_region": null,
+    "close_pos": null,
+    "title_pos": null,
+    "panel_region": null,
+    "reel_region": null,
+    "result_region": null,
+    "bite_max": 60.0,
+    "target_pct": 0,
+    "lead_ms": 0,
+    "click_ms": 25.0,
+    "click_gap_ms": 45.0,
+    "cast_retry": 3,
+    "sell_fish_pos": null,
+    "first_fish_pos": null,
+    "sell_all_pos": null,
+    "confirm_sell_pos": null,
+    "shop_close_pos": null,
+    "e_wait": 1.0,
+    "sell_delay": 0,
+    "sell_v2": true,
+    "sell_max": 100,
+    "debug_log": false,
+    "click_v3": true,
+    "cal_win": false,
+    "cal_sell": false
+  },
+  "mitem": {
+    "enabled": false,
+    "strange": true,
+    "strange_min": 10.5,
+    "randomizer": true,
+    "randomizer_min": 18.0,
+    "close_inventory": true
+  },
+  "mcraft": {
+    "enabled": false,
+    "potion": "",
+    "f_wait": 2.5,
+    "search_pos": null,
+    "list_region": null,
+    "shop_close_pos": null,
+    "open_recipe_pos": null,
+    "add_all_pos": null,
+    "craft_pos": null,
+    "add_close_pos": null,
+    "cal_shop": false
+  },
+  "mmerch": {
+    "enabled": false,
+    "check_sec": 15.0,
+    "teleport_wait": 3.0,
+    "buy": {},
+    "auto_cal": true,
+    "cal_shop": false,
+    "chat_region": null,
+    "open_pos": null,
+    "first_slot": null,
+    "second_slot": null,
+    "item_region": null,
+    "max_pos": null,
+    "purchase_pos": null,
+    "close_pos": null,
+    "v129": true
+  },
+  "mmatch": {
+    "enabled": false,
+    "e_wait": 2.0,
+    "flip_wait": 0.35,
+    "note_region": null,
+    "note_close_pos": null,
+    "note_btn_pos": null,
+    "ad_pos": null,
+    "board_close_pos": null,
+    "board_title": null,
+    "board_k": null,
+    "cal_note": false,
+    "cal_board": false
+  },
+  "mpop": {
+    "enabled": false,
+    "start_delay": 1.0,
+    "close_inventory": true,
+    "templates": {
+      "CYBERSPACE": {
+        "mode": "one",
+        "items": [
+          {
+            "name": "Warp Potion",
+            "amount": 5,
+            "min_have": 5
+          },
+          {
+            "name": "Transcendent Potion",
+            "amount": 1,
+            "min_have": 1
+          },
+          {
+            "name": "Tidal Shifter Potion",
+            "amount": 1,
+            "min_have": 2
+          },
+          {
+            "name": "Warp Potion",
+            "amount": "ALL",
+            "min_have": 1
+          }
+        ]
+      },
+      "GLITCHED": {
+        "mode": "all",
+        "items": [
+          {
+            "name": "Warp Potion",
+            "amount": 1,
+            "min_have": 1
+          },
+          {
+            "name": "Oblivion Potion",
+            "amount": "ALL",
+            "min_have": 1
+          },
+          {
+            "name": "Godlike Potion",
+            "amount": "ALL",
+            "min_have": 1
+          },
+          {
+            "name": "Heavenly Potion",
+            "amount": "ALL",
+            "min_have": 1
+          },
+          {
+            "name": "Potion of Bound",
+            "amount": "ALL",
+            "min_have": 1
+          },
+          {
+            "name": "Popping Potion",
+            "amount": "ALL",
+            "min_have": 1
+          }
+        ]
+      },
+      "DREAMSPACE": {
+        "mode": "all",
+        "items": [
+          {
+            "name": "Warp Potion",
+            "amount": 1,
+            "min_have": 1
+          },
+          {
+            "name": "Oblivion Potion",
+            "amount": "ALL",
+            "min_have": 1
+          },
+          {
+            "name": "Godlike Potion",
+            "amount": "ALL",
+            "min_have": 1
+          },
+          {
+            "name": "Heavenly Potion",
+            "amount": "ALL",
+            "min_have": 1
+          },
+          {
+            "name": "Potion of Bound",
+            "amount": "ALL",
+            "min_have": 1
+          },
+          {
+            "name": "Popping Potion",
+            "amount": "ALL",
+            "min_have": 1
+          }
+        ]
+      }
+    },
+    "biomes_on": {
+      "CYBERSPACE": true,
+      "GLITCHED": true,
+      "DREAMSPACE": true
+    },
+    "seeded": true
+  },
+  "mblood": {
+    "enabled": false,
+    "start_delay": 1.0,
+    "close_inventory": true
+  },
+  "base": {
+    "inventory_pos": null,
+    "items_pos": null,
+    "search_pos": null,
+    "item_pos": null,
+    "amount_pos": null,
+    "use_pos": null,
+    "ocr_region": null,
+    "notice_region": null,
+    "chat_pos": null,
+    "collection_pos": null,
+    "collection_close": null,
+    "dialog_pos": null,
+    "menu_pos": null
+  },
+  "move": {
+    "reset_wait": 3.5,
+    "w_time": 1.0,
+    "wa_time": 7.0,
+    "a_time": 1.0,
+    "rsd_time": 1.0,
+    "rs_time": 6.0,
+    "ra_time": 1.0,
+    "q_wait": 1.5,
+    "qd_time": 2.0,
+    "qd_wait": 0.65,
+    "rd_time": 2.0,
+    "quest_exit_pos": null,
+    "sd_time": 0.25,
+    "w2_time": 0.25,
+    "tilt_px": 800,
+    "o_time": 2.5,
+    "button": "right",
+    "margin": 0.3,
+    "places": [
+      {
+        "name": "낚시 장소",
+        "feat": "mfish",
+        "key": "fish_spot",
+        "route": null
+      },
+      {
+        "name": "물고기 판매 장소",
+        "feat": "mfish",
+        "key": "sell_spot",
+        "route": null
+      },
+      {
+        "name": "포션 제작 장소",
+        "feat": "mcraft",
+        "key": "craft_spot",
+        "route": null
+      },
+      {
+        "name": "메모리 매치 장소",
+        "feat": "mmatch",
+        "key": "match_spot",
+        "route": null
+      }
+    ],
+    "v18": true,
+    "v129": true,
+    "v130": true,
+    "v131": true,
+    "v132": true
+  },
+  "stats": {},
+  "mods": {}
+}

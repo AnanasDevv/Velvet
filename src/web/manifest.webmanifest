@@ -1,0 +1,12 @@
+{
+  "name": "Velvet",
+  "short_name": "Velvet",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay"],
+  "background_color": "#1e0d0c",
+  "theme_color": "#1e0d0c",
+  "start_url": "/",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

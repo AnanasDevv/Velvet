@@ -1,0 +1,346 @@
+/* ================================================================
+   velvet.css — sits on top of style.css (loaded after it, so it wins)
+   main screen: left rail + wide pane, vertical settings tabs, sunset
+   photo behind everything with see-through plum panels on top.
+   Touch-ups live here so style.css stays stock.
+   ================================================================ */
+
+/* ---------------- colors ---------------- */
+:root {
+  --rail-w: 300px;
+  /* sunset theme: amber accents, panels are see-through glass over the photo */
+  --bg-grad: linear-gradient(180deg, rgba(24, 10, 12, .16), rgba(16, 7, 9, .24) 60%, rgba(12, 5, 7, .30));
+  --panel: rgba(30, 15, 16, .58);
+  --hover: rgba(255, 210, 150, .08);
+  --field: rgba(255, 220, 170, .07);
+  --line: rgba(255, 195, 125, .25);
+  --fg: #fdf5ec;
+  --muted: #eccfa9;
+  --faint: #c99a72;
+  --accent: #f0a45a;
+  --accent-h: #d98a3f;
+  --deco: #ffd27a;
+  --yellow: #ffce6b;
+  --panel-grad: linear-gradient(180deg, rgba(34, 16, 16, .55), rgba(24, 11, 12, .45));
+  --panel-grad-h: linear-gradient(180deg, rgba(52, 26, 22, .66), rgba(38, 18, 16, .55));
+  --accent-grad: linear-gradient(135deg, rgba(255, 205, 130, .92), rgba(240, 160, 88, .88) 45%, rgba(214, 122, 58, .85));
+  --red-grad: linear-gradient(135deg, rgba(255, 120, 110, .9), rgba(220, 70, 80, .85) 55%, rgba(180, 45, 70, .85));
+  /* 아이콘 칸 · 장식 (테마마다 색이 바뀜 — app.js 의 MENU · 크레딧 타일이 이 변수를 씀) */
+  --ico: #f0a45a;
+  --ico-grad: linear-gradient(135deg, #ffe1ae, #f0a45a 55%, #c97f3e);
+  --ico-dim: #b08a5e;
+  --ico-dim-grad: linear-gradient(135deg, rgba(255, 220, 170, .22), rgba(255, 190, 130, .14));
+  --deco-c1: #ffd9a0; --deco-c2: #c97f3e; --deco-c3: #f0a45a;
+  --deco-dim: rgba(255, 220, 170, .4);
+}
+
+/* the photo: pinned to the window, zoomed slightly past cover so it never
+   shows an edge, with a warm veil on top so white text stays readable */
+body::before { content: ""; position: fixed; inset: -5%; z-index: -2; pointer-events: none;
+  background: url("bg-sunset.jpg") 40% 30% / cover no-repeat;
+  transform: scale(1.08); filter: brightness(1.22) saturate(1.06); }
+body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(200deg, rgba(30, 12, 12, .04), rgba(16, 6, 8, .22) 55%, rgba(10, 4, 6, .34)); }
+#main::before { display: none; background: none; }    /* old watermark — the photo replaced it */
+body, .page { background: var(--bg-grad); }
+.page { backdrop-filter: blur(14px) saturate(.92); }
+
+/* frosted panels: the big surfaces blur the photo, small list rows skip it
+   (their parent already blurs — one filter per pixel region, not ten) */
+.rail, .pane-menu .menu-card, .card, .step, .tut-card, .credit-card,
+.status-card, .quick, .modal, .toast {
+  backdrop-filter: blur(9px) saturate(.95);
+  -webkit-backdrop-filter: blur(9px) saturate(.95);
+}
+
+/* ---------------- rail + pane ---------------- */
+#main { display: flex; flex-direction: row; align-items: stretch; justify-content: flex-start; gap: 0; padding: 0; }
+body.booting #main > .col { opacity: 1; }                     /* neutralize the old boot rules */
+body.booting .rail, body.booting .pane { opacity: 0; }
+.rail, .pane { opacity: 1; transition: opacity .18s ease-out; }
+
+.rail { width: var(--rail-w); flex: none; height: 100%; display: flex; flex-direction: column;
+  padding: 12px 14px 10px; gap: 5px; overflow: hidden auto; overflow-x: hidden;
+  background: linear-gradient(180deg, rgba(40, 14, 12, .30), rgba(20, 8, 8, .38) 40%, rgba(14, 5, 6, .44));
+  border-right: 1px solid var(--line); position: relative; z-index: 5; }
+.rail::after { content: ""; position: absolute; right: -1px; top: 0; bottom: 0; width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(255, 210, 122, .6) 25%, rgba(255, 195, 120, .2) 70%, transparent);
+  pointer-events: none; }
+
+.pane { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; padding: 14px 22px 12px; position: relative; }
+.pane-top { height: 40px; flex: none; display: flex; align-items: center; }
+.pane-brand { flex: 1; }
+.menu.pane-menu { flex: 1; min-height: 0; overflow: auto; padding: 2px 2px 10px; }
+.pane-menu .menu-tab { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; align-content: start; }
+
+/* brand block: engraved into the rail, doubles as a drag handle */
+.brand.rail-brand { margin: 0 2px 4px; padding: 7px 10px 6px; user-select: none; cursor: default;
+  display: flex; align-items: center; gap: 10px; }
+.brand-v { width: 40px; height: auto; flex: none; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .45)); pointer-events: none; }
+.brand-txt { min-width: 0; }
+.brand.rail-brand h1 { font-size: 27px;
+  background: linear-gradient(90deg, #ffe1ae, #ffb35c 55%, #ff8f4a);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brand.rail-brand p.sub { font-size: 15px; margin: 2px 0 0; }
+
+/* start tiles stack in the rail (a touch tighter so the settings list gets room) */
+.rail-mains { grid-auto-flow: row; grid-template-columns: 1fr; margin-top: 2px; gap: 8px; }
+.rail-mains .main-tile { padding: 6px 12px 4px; }
+.main-tile { transition: transform .18s var(--ease-out); }
+.main-tile:hover { transform: translateY(-1px); }   /* 그림자 없이 살짝만 */
+.mt-row { display: flex; gap: 6px; padding: 0 12px 6px; }
+.mt-row .mt-go { flex: 1; margin: 0; }
+.rail-mains .mt-name b { font-size: 13.5px; }
+.rail-mains .mt-st { font-size: 11px; }
+.rail-mains .mt-go { height: 30px; font-size: 12.5px; }
+
+/* discord bar, squeezed to rail width */
+.dc-bar { margin-top: 2px; padding: 7px 10px; }
+.dc-bar small { font-size: 10.5px; }
+
+/* ---------------- settings tabs: neat lined list (active one glows) ---------------- */
+.rail-nav { margin-top: 4px; }
+.rail-nav .label { margin: 6px 2px 4px; }
+.tabs { position: relative; height: auto; margin: 2px 0 0; }
+.tab-track { position: static; display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  height: auto; padding: 3px 0 6px; }
+.tab-name { position: static !important; transform: none !important; font-size: 14px !important;
+  color: var(--muted); display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 6px; }
+.tab-name::before { content: "-"; font-weight: 700; color: var(--faint); width: 10px; text-align: center; }
+.tab-name:hover { color: #ffd9a0; background: rgba(255, 210, 150, .08); text-shadow: 0 0 10px rgba(255, 190, 110, .25); }
+.tab-name.on { color: #ffe6c2; font-size: 15.5px !important; text-shadow: 0 0 14px rgba(255, 190, 110, .45); }
+.tab-name.on::before { color: #ffd27a; text-shadow: 0 0 8px rgba(255, 190, 110, .6); }
+.tab-name.far { opacity: 1; pointer-events: auto; }   /* 세로 리스트에선 안 보이게 숨길 필요가 없음 (가로 회전 때 유물) */
+
+/* adjacent panes slide up/down instead of sideways */
+.menu-tab.left { transform: translateY(-44px); }
+.menu-tab.right { transform: translateY(44px); }
+
+/* ---------------- bottom of the rail ---------------- */
+.rail-gap { flex: 1 1 auto; min-height: 8px; }
+.corner.corner-foot { position: static; display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.corner-btns { display: flex; flex-direction: column; gap: 9px; pointer-events: auto; }
+.corner:not(.open) .corner-btns > .corner-btn { opacity: 1; transform: none; }
+.corner:not(.open) .corner-btns { pointer-events: auto; }
+.corner-btn { padding: 7px 12px; }
+.corner-btn.uninstall-open { margin-top: 8px; opacity: .8; }
+.corner-btn.uninstall-open:hover { opacity: 1; }
+.corner-btn .txt small { display: none; }
+.corner-btn .tile { width: 28px; height: 28px; }
+.corner-btn .head { gap: 10px; }
+.corner-btn .head b { font-size: 12.5px; }
+.corner-btn .head .desc { font-size: 10.5px; }
+.corner-btn > .c { display: none !important; }                 /* bracket corners: big cards only */
+.corner-toggle { display: none !important; }                 /* always open — spacer only */
+
+/* ---------------- status bits ---------------- */
+.status-card { padding: 10px 14px; }
+.status-card:has(> #statusRight[hidden]) { display: none; }
+.pane-top .status-card { align-self: flex-end; }
+
+.now-active { top: 14px; right: 58px; font-size: 14px; padding: 8px 14px; }   /* room for the close button */
+.now-active b { font-size: 16px; }
+
+
+/* ============ 오프닝 스플래시: 데이터를 불러오는 동안 ============ */
+#bootSplash { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center;
+  background: radial-gradient(1100px 640px at 50% 40%, #221830 0%, #120d1b 55%, #0a0710 100%);
+  transition: opacity .55s ease .05s; }
+#bootSplash.done { opacity: 0; pointer-events: none; }
+#bootSplash .boot-inner { display: grid; justify-items: center; gap: 14px; }
+#bootSplash img { width: 118px; animation: bootPulse 2.4s ease-in-out infinite; }
+#bootSplash h2 { margin: 0; font-size: 27px; font-weight: 800; letter-spacing: .02em;
+  color: #e6d9ff; text-shadow: 0 0 26px rgba(185, 142, 245, .45); }
+.boot-bar { width: 210px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .09); overflow: hidden; }
+.boot-bar i { display: block; height: 100%; width: 45%; border-radius: 4px;
+  background: linear-gradient(90deg, transparent, #b98ef5 45%, transparent); animation: bootSweep 1.15s ease-in-out infinite; }
+#bootMsg { margin: 0; font-size: 12.5px; letter-spacing: .05em; color: rgba(230, 217, 255, .62); }
+@keyframes bootPulse {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(185, 142, 245, .32)); }
+  50% { transform: scale(1.045); filter: drop-shadow(0 0 34px rgba(185, 142, 245, .58)); }
+}
+@keyframes bootSweep { from { transform: translateX(-110%); } to { transform: translateX(290%); } }
+
+/* ============ 주야 전환 장막: 버튼에서 부풀어 나와 화면을 덮고 테마가 바뀜 ============ */
+#themeVeil { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
+  pointer-events: none; opacity: 0; transition: opacity .45s ease;
+  --vx: 90%; --vy: 6%; }
+#themeVeil.night { background: radial-gradient(circle 340px at var(--vx) var(--vy), #3a2a5e 0%, #241a3a 34%, #120c1f 72%, #0a0713 100%); }
+#themeVeil.day { background: radial-gradient(circle 340px at var(--vx) var(--vy), #6e4a33 0%, #4c3122 34%, #2a1a12 72%, #170f0a 100%); }
+#themeVeil.on { opacity: 1; }
+#themeVeil.out { opacity: 0; transition: opacity .6s ease .08s; }
+#themeVeil b { font-size: 30px; font-weight: 800; letter-spacing: .08em;
+  color: #efe6ff; text-shadow: 0 0 30px rgba(185, 142, 245, .5);
+  opacity: 0; transform: scale(.86); transition: opacity .35s ease .12s, transform .45s var(--ease-out) .12s; }
+#themeVeil.day b { color: #ffe9cf; text-shadow: 0 0 30px rgba(255, 176, 96, .45); }
+#themeVeil.on b { opacity: 1; transform: scale(1); }
+
+/* 주야 전환 버튼 (예전 Now Active 자리) — 해/달 아이콘은 테마에 따라 하나만 보임 */
+button.now-active { border: none; font: inherit; cursor: pointer; transition: filter .15s ease, background-color .2s ease; }
+button.now-active:hover { filter: brightness(1.25); }
+.now-active svg { width: 17px; height: 17px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+.now-active .ico-moon { display: none; }
+body.night .now-active .ico-moon { display: block; }
+body.night .now-active .ico-sun { display: none; }
+body.in-page .now-active { display: none; }
+
+/* pane status panel — fills the empty right side with something useful */
+.pane-status { align-self: flex-start; margin: 6px 0 0; min-width: 300px; max-width: 380px;
+  padding: 12px 16px; display: flex; flex-direction: column; gap: 7px; }
+.ps-row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.ps-row b { width: 96px; flex: none; color: var(--fg); font-size: 12.5px; }
+.ps-row span { color: var(--muted); min-width: 0; }
+.ps-dot { width: 9px; height: 9px; }
+
+/* little live dots: grey = off, green = running, red = trouble (tile + panel) */
+.tile-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--faint);
+  margin-right: 6px; vertical-align: 1px; transition: background .3s, box-shadow .3s; }
+.tile-dot[data-s="flux"], .ps-dot[data-s="flux"] {
+  background: var(--green); box-shadow: 0 0 0 3px rgba(70, 207, 133, .18); }
+.dot[data-s="err"] { background: var(--red); box-shadow: 0 0 0 3px rgba(224, 90, 90, .18); }
+
+/* discord bar: muted — blurple fought the sunset palette */
+.dc-bar { background: var(--panel-grad) !important; border: 1px solid var(--line) !important; }
+.dc-bar .dc-ico { opacity: .8; filter: saturate(.7); }
+.dc-bar .dc-go { background: rgba(255, 215, 160, .12); color: var(--fg); border: 1px solid var(--line); }
+.dc-bar:hover .dc-go { background: rgba(255, 215, 160, .2); }
+
+/* switches: give the track a real dark base — over the bright sky it read as a white box */
+.switch i { background: rgba(26, 12, 12, .88); border: 1px solid var(--line); }
+.switch i::after { background: #fff3e2; }
+.switch input:checked + i { border-color: rgba(255, 205, 140, .55); }
+
+/* quick feature panel: a solid card that stays inside the rail — it used to float transparently
+   over the rail content and poke past the edge */
+.quick { background: rgba(30, 14, 11, .96) !important; border: 1px solid var(--line);
+  border-radius: var(--radius); left: -12px; right: -12px; width: auto; }
+.quick.wide { width: auto; }
+.quick .quick-row { border-bottom-color: rgba(255, 195, 125, .14); }
+
+/* keyboard focus: no white browser outline — quiet amber only */
+:focus { outline: none; }
+:focus-visible { outline: 1px solid rgba(255, 205, 140, .55); outline-offset: 1px; }
+
+/* credits: every row reads the same, the link just gets a soft glow on hover */
+.credit-link { color: inherit; text-decoration: none; }
+.credit-link:hover { color: #ffd9a0; text-decoration: underline; }
+
+/* window chrome: borderless, so the page supplies the close button and drag */
+.win-ctl { position: fixed; top: 10px; right: 10px; z-index: 90; display: flex; gap: 6px; }
+.wc-btn { width: 34px; height: 28px; display: grid; place-items: center;
+  background: rgba(24, 10, 8, .9);                       /* solid — blur over bright sky reads as a white box */
+  border: 1px solid rgba(255, 210, 150, .25); color: #ffd9a0; transition: color .15s, background .15s, border-color .15s; }
+.wc-btn:hover { color: #fff; background: rgba(214, 90, 80, .75); border-color: rgba(214, 90, 80, .8); }
+.wc-close i { display: block; width: 11px; height: 11px; position: relative; }
+.wc-close i::before, .wc-close i::after { content: ""; position: absolute; left: 5px; top: -2.5px; width: 1.5px; height: 16px;
+  background: currentColor; transform: rotate(45deg); }
+.wc-close i::after { transform: rotate(-45deg); }
+
+/* sub-page top bar */
+.topbar { cursor: default; padding-right: 48px; }
+.pane-top { cursor: default; }
+.topbar .back { border: 1px solid transparent; }
+.topbar .back:hover { border-color: var(--line); }
+
+/* ---------------- cards ---------------- */
+.menu-card { border: 1px solid var(--line); }       /* border always reserved — hover can't shift layout */
+.card, .step, .tut-card, .credit-card { border: 1px solid var(--line); }
+/* hover: 색만 바뀌게 — 사진 배경 위에서 큰 그림자 그리는 게 느렸음 */
+.menu-card { transition: background .12s, border-color .12s; }
+.menu-card:hover { background: var(--hover); border-color: color-mix(in srgb, var(--deco, var(--accent)) 45%, transparent); }
+.menu-card .tile { transition: transform .18s var(--ease-out); }
+.menu-card:hover .tile { transform: scale(1.05); }
+.corner-btn { transition: background .15s, border-color .15s; }
+.corner-btn:hover { transform: none; box-shadow: none; }   /* 세로줄에선 들리는 효과가 오히려 덜그럭거림 */
+
+.rail-mains .main-tile .mt-name b { letter-spacing: .2px; }
+.main-tile.on { box-shadow: 0 0 0 1px color-mix(in srgb, var(--k) 40%, transparent),
+  0 0 22px color-mix(in srgb, var(--k) 16%, transparent); }
+
+/* first paint: rail slides in a touch, pane fades */
+@keyframes railIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+@keyframes paneIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+body.booting .rail, body.booting .pane { opacity: 1; animation: railIn .4s var(--ease-out) both; }
+body.booting .pane { animation-name: paneIn; animation-delay: .06s; }
+
+/* ---------------- misc ---------------- */
+.menu-card .head .desc { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; line-height: 1.35; }        /* long subtitles wrap instead of getting cut */
+.btn.ghost { background: rgba(255, 220, 170, .09); }
+.btn.ghost:hover { background: rgba(255, 220, 170, .16); filter: brightness(1.08); }
+.btn.waiting { background: linear-gradient(135deg, rgba(255, 205, 130, .95), rgba(216, 135, 76, .9)); }
+.btn:active, .mt-go:active, .run:active { filter: brightness(.9); transform: translateY(1px); }
+button:disabled { opacity: .45; cursor: default; }
+.mt-go { flex: 1 1 auto; }
+.rbx-mark { color: rgba(16, 7, 8, .85); }
+.rbx-notice { --deco: #e05a50; }                  /* a warning is a warning: red, not yellow */
+.rbx-notice .rbx-mark { background: #e05a50; color: #fff; }
+.rbx-notice .rbx-join { color: #ff9a8a; }
+.rbx-x { width: 32px; height: 32px; margin: -4px; font-size: 14px; }   /* real hit area for the tiny x */
+.tut-gif { background: rgba(20, 10, 10, .5); }
+footer { z-index: 4; }
+.quick { max-height: 300px; overflow: auto; }
+
+/* credits page */
+.credit-made b { background: linear-gradient(90deg, #ffe1ae, #ffcf7d 50%, #ffb35c);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* session expired — a window from a previous Velvet run (its token no longer matches) */
+#sessionGone { position: fixed; inset: 0; display: none; place-items: center; z-index: 90;
+  background: rgba(12, 5, 4, .78); padding: 24px; text-align: center;
+  font-size: 15px; line-height: 1.5; color: var(--fg, #f3e6d8); }
+#sessionGone.on { display: grid; }
+
+/* ================================================================
+   nighttime — the same layout, black-ish purple glass over the
+   starry-sky photo. Everything amber becomes violet/lavender.
+   ================================================================ */
+body.night {
+  --bg-grad: linear-gradient(180deg, rgba(16, 10, 30, .18), rgba(10, 6, 22, .28) 60%, rgba(6, 3, 14, .36));
+  --panel: rgba(22, 12, 38, .62);
+  --hover: rgba(190, 150, 255, .10);
+  --field: rgba(180, 140, 255, .08);
+  --line: rgba(178, 140, 255, .30);
+  --fg: #f2ecff;
+  --muted: #c9b8f0;
+  --faint: #9c8ac9;
+  --accent: #b98ef5;
+  --accent-h: #9d6fe0;
+  --deco: #cfaaff;
+  --panel-grad: linear-gradient(180deg, rgba(28, 16, 50, .58), rgba(18, 10, 34, .48));
+  --panel-grad-h: linear-gradient(180deg, rgba(44, 26, 78, .70), rgba(30, 17, 56, .58));
+  --accent-grad: linear-gradient(135deg, rgba(198, 156, 255, .92), rgba(160, 108, 235, .88) 45%, rgba(122, 74, 200, .85));
+  --ico: #b98ef5;
+  --ico-grad: linear-gradient(135deg, #d9c2ff, #b18cff 55%, #8f5fe0);
+  --ico-dim: #8f7ab8;
+  --ico-dim-grad: linear-gradient(135deg, rgba(196, 156, 255, .20), rgba(150, 108, 226, .12));
+  --deco-c1: #d9c2ff; --deco-c2: #8f5fe0; --deco-c3: #b18cff;
+  --deco-dim: rgba(196, 156, 255, .4);
+}
+body.night::before {                                   /* the starry sky photo */
+  background: url("bg-night.jpg") 62% 38% / cover no-repeat;
+  filter: brightness(1.02) saturate(1.14);
+}
+body.night::after { background: linear-gradient(200deg, rgba(20, 12, 44, .06), rgba(10, 6, 24, .22) 55%, rgba(4, 2, 12, .36)); }
+body.night .rail { background: linear-gradient(180deg, rgba(24, 14, 46, .34), rgba(14, 8, 30, .42) 40%, rgba(8, 4, 18, .50)); }
+body.night .rail::after { background: linear-gradient(180deg, transparent, rgba(196, 156, 255, .55) 25%, rgba(160, 118, 240, .22) 70%, transparent); }
+body.night .brand.rail-brand h1 { background: linear-gradient(90deg, #d9c2ff, #b18cff 55%, #9a6cf0);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+body.night .tab-name:hover { color: #d8c4ff; background: rgba(190, 150, 255, .10); text-shadow: 0 0 10px rgba(150, 100, 240, .30); }
+body.night .tab-name.on { color: #e4d6ff; text-shadow: 0 0 14px rgba(160, 110, 245, .45); }
+body.night .tab-name.on::before { color: #cfaaff; text-shadow: 0 0 8px rgba(160, 110, 245, .6); }
+body.night .switch i { background: rgba(16, 9, 30, .88); }
+body.night .switch i::after { background: #ece2ff; }
+body.night .switch input:checked + i { border-color: rgba(196, 156, 255, .55); }
+body.night .quick { background: rgba(18, 10, 34, .96) !important; }
+body.night .quick .quick-row { border-bottom-color: rgba(178, 140, 255, .14); }
+body.night :focus-visible { outline: 1px solid rgba(196, 156, 255, .55); }
+body.night .dc-bar .dc-go { background: rgba(196, 156, 255, .12); }
+body.night .dc-bar:hover .dc-go { background: rgba(196, 156, 255, .20); }
+body.night .credit-link:hover, body.night .tab-name.far:hover { color: #d8c4ff; }
+body.night .credit-made b { background: linear-gradient(90deg, #d9c2ff, #c1a0ff 50%, #a67cf2);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+body.night .btn.ghost { background: rgba(180, 140, 255, .10); }
+body.night .btn.ghost:hover { background: rgba(180, 140, 255, .18); }
+body.night .btn.waiting { background: linear-gradient(135deg, rgba(196, 156, 255, .95), rgba(140, 92, 220, .9)); }
+body.night .tut-gif { background: rgba(10, 6, 22, .55); }
